@@ -23,6 +23,14 @@ Changes since v0.1.0:
 * baabc32 Auto correct new rubocop offenses
 * 8f74384 Release v0.1.0
 
+## [0.2.5](https://github.com/main-branch/version_boss/compare/v0.2.4...v0.2.5) (2026-12-12)
+
+
+### Other Changes
+
+* Add .gitattributes to check out files with LF line endings ([00e6c85](https://github.com/main-branch/version_boss/commit/00e6c855d97e452c0af9e762b2047d06f02d4694))
+* Require main_branch_shared_rubocop_config 0.1.4 or later ([3f38eb7](https://github.com/main-branch/version_boss/commit/3f38eb7bb3470f4f7c0970314ea78c5ce18cccb4))
+
 ## [0.2.4](https://github.com/main-branch/version_boss/compare/v0.2.3...v0.2.4) (2026-04-24)
 
 
