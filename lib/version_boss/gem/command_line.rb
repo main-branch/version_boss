@@ -326,6 +326,29 @@ module VersionBoss
         puts new_version unless options[:quiet]
       end
 
+      desc 'set VERSION [-n] [-q]', 'Set the gem version to the given version'
+
+      long_desc <<-LONG_DESC
+      Set the gem version to VERSION and print the result. VERSION must be a
+      valid gem version, but does not have to be higher than the current one.
+
+      Use --dry-run to check the version and version file without writing.
+      LONG_DESC
+
+      option :'dry-run', type: :boolean, aliases: '-n', desc: 'Do not write the new version to the version file'
+      option :quiet, type: :boolean, aliases: '-q', desc: 'Do not print the new version to stdout'
+
+      # Set the gem's version
+      # @param version [String] The version to write
+      # @return [void]
+      def set(version)
+        new_version = update_gem_version { VersionBoss::Gem::IncrementableVersion.new(version) }
+        puts new_version unless options[:quiet]
+      rescue VersionBoss::Error => e
+        warn e.message unless options[:quiet]
+        exit 1
+      end
+
       desc 'validate VERSION [-q]', 'Validate the given version'
 
       long_desc <<-LONG_DESC
@@ -397,7 +420,7 @@ module VersionBoss
         if version
           increment_literal_version(method, args, version)
         else
-          increment_gem_version(method, args)
+          update_gem_version { |current| current.send(method, **args) }
         end
       rescue VersionBoss::Error => e
         warn e.message unless options[:quiet]
@@ -417,23 +440,19 @@ module VersionBoss
         VersionBoss::Gem::IncrementableVersion.new(version).send(method, **args)
       end
 
-      # Increment the gem's version from the gem's version file
+      # Update the gem's version unless this is a dry run
       #
-      # @param method [Symbol] The method to call on the IncrementableSemver object
-      # @param args [Hash] The arguments to pass to the method
+      # @yieldparam current [VersionBoss::Gem::IncrementableVersion] the current gem version
+      # @yieldreturn [VersionBoss::Gem::IncrementableVersion] the new gem version
       #
-      # @return [VersionBoss::IncrementableRubyVersion] the incremented version
-      # @raise [VersionBoss::Error] if the version is not a valid IncrementableSemver version
+      # @return [VersionBoss::Gem::IncrementableVersion] the new gem version
+      # @raise [VersionBoss::Error] if no valid version file is found
       #
-      def increment_gem_version(method, args)
+      def update_gem_version
         version_file = VersionBoss::Gem::VersionFileFactory.find
+        raise VersionBoss::Error, 'version file not found or is not valid' unless version_file
 
-        if version_file.nil?
-          warn 'version file not found or is not valid' unless options[:quiet]
-          exit 1
-        end
-
-        version_file&.version.send(method, **args).tap do |new_version|
+        yield(version_file.version).tap do |new_version|
           version_file.version = new_version unless options[:'dry-run']
         end
       end

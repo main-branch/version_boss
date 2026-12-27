@@ -30,6 +30,9 @@ gem-version-boss {next-major|next-minor|next-patch} [--pre [--pretype=TYPE]] [--
 gem-version-boss next-pre [--pretype=TYPE] [--dryrun]
 gem-version-boss next-release [--dryrun]
 
+# Set an exact gem version
+gem-version-boss set VERSION [--dry-run] [--quiet]
+
 # Command to display the current gem version
 gem-version-boss current
 
@@ -105,6 +108,7 @@ Commands:
   gem-version-boss next-patch [VERSION] [-p [-t TYPE]] [-n] [-q]  # Increment the version's patch part
   gem-version-boss next-pre [VERSION] [-t TYPE] [-n] [-q]         # Increment the version's pre-release part
   gem-version-boss next-release [VERSION] [-n] [-q]               # Increment a pre-release version to the release version
+  gem-version-boss set VERSION [-n] [-q]                          # Set the gem version to the given version
   gem-version-boss validate VERSION [-q]                          # Validate the given version
 ```
 
@@ -163,6 +167,12 @@ $ gem-version-boss next-pre --pre-type=beta
 # Create a release version from the pre-release version
 $ gem-version-boss next-release
 3.0.0
+
+# Preview an exact version, then write it to the version file
+$ gem-version-boss set 1.2.3.pre1 --dry-run
+1.2.3.pre1
+$ gem-version-boss set 1.2.3.pre1
+1.2.3.pre1
 ```
 
 ## Library Usage
